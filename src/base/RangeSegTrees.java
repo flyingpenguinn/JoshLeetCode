@@ -1,7 +1,7 @@
 package base;
 
-public class SegTrees {
-    // seg tree support range update
+public class RangeSegTrees {
+    // lazy seg tree: range add + range query (min / max / sum). point version: PointSegTrees
     static class Node {
         int l, r;
         long min, max, sum;
