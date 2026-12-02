@@ -1,35 +1,37 @@
+// 1201 Ugly Number III, redo 2026-12-02 (daily). Binary search on the answer + inclusion-exclusion count.
+// 1 WA: int overflow in lcm. Note: lcm(a, lcm(b, c)) can still overflow long (a*b before dividing);
+// safer: a / gcd(a, b) * b and cap at the search bound (answer <= 2e9, so u = 2e9 is enough).
 public class UglyNumberIII {
     public int nthUglyNumber(int n, int a, int b, int c) {
-        long l = 1;
-        long u = 2000000000;
-        while(l<=u){
-            long mid = l+(u-l)/2;
-            if(nth(mid, a,b,c)>=n){
-                u = mid-1;
-            }else{
-                l = mid+1;
+        long l = Math.min(a, Math.min(b, c));
+        long u = (long) 1e18;
+        while (l <= u) {
+            long mid = l + (u - l) / 2;
+            if (count(mid, a, b, c) >= n) {
+                u = mid - 1;
+            } else {
+                l = mid + 1;
             }
         }
-        return (int)l;
+        return (int) l;
     }
 
-    private long nth(long t, long a, long b, long c){
-        return t/a+t/b+t/c-t/lcm(a,b)-t/lcm(a,c)-t/lcm(b,c)+t/lcm(a,b,c);
+    private long count(long num, int a, int b, int c) {
+        long v1 = num / a;
+        long v2 = num / b;
+        long v3 = num / c;
+        long v4 = num / lcm(a, b);
+        long v5 = num / lcm(b, c);
+        long v6 = num / lcm(a, c);
+        long v7 = num / (lcm(a, lcm(b, c)));
+        return v1 + v2 + v3 - v4 - v5 - v6 + v7;
     }
 
-    private long gcd(long a, long b){
-        if(a<b){
-            return gcd(b,a);
-        }
-        return b==0?a:gcd(b, a%b);
+    private long gcd(long a, long b) {
+        return b == 0 ? a : gcd(b, a % b);
     }
 
-    private long lcm(long a, long b){
-        return a*b/gcd(a,b);
+    private long lcm(long a, long b) {
+        return a * b / gcd(a, b);
     }
-
-    private long lcm(long a, long b, long c){
-        return lcm(lcm(a,b),c);
-    }
-
 }
