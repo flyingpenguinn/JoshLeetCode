@@ -1,6 +1,5 @@
 // 1201 Ugly Number III, redo 2026-12-02 (daily). Binary search on the answer + inclusion-exclusion count.
-// 1 WA: int overflow in lcm. Note: lcm(a, lcm(b, c)) can still overflow long (a*b before dividing);
-// safer: a / gcd(a, b) * b and cap at the search bound (answer <= 2e9, so u = 2e9 is enough).
+// 1 WA: int overflow in lcm. With the constraint a*b*c <= 1e18, every lcm product here fits in long.
 public class UglyNumberIII {
     public int nthUglyNumber(int n, int a, int b, int c) {
         long l = Math.min(a, Math.min(b, c));
