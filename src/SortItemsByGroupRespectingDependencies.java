@@ -1,146 +1,100 @@
-import base.ArrayUtils;
-
-import java.io.BufferedReader;
-import java.io.File;
-import java.io.FileReader;
-import java.io.IOException;
 import java.util.*;
 
+// 1203 Sort Items by Groups Respecting Dependencies. Redo 2026-12-03 (daily, iPad, ~30 min, 1 WA).
+// Two-level topo sort: give each -1 item its own group, topo-sort groups (edge only across groups),
+// then topo-sort the items inside each group in group order. Cycle at either level -> empty array.
+// WA: Set.of() is immutable; only put it after all edges are added (or use new HashSet<>()).
 public class SortItemsByGroupRespectingDependencies {
-    // hierarchical topo sorting. as long as group1  has one item -> group 2, the whole group 1 must appear before group2
-    // make -1 groups extra standalone single member groups
-    // topo sort groups first then within each group sort the items in the same manner
-    // beware of empty groups and empty items, stil need to include them!
-    public int[] sortItems(int n, int m, int[] group, List<List<Integer>> es) {
-        Map<Integer, Set<Integer>> gg = new HashMap<>();
-        Map<Integer, Set<Integer>> ig = new HashMap<>();
-        int[] i2g = new int[n];
-        Map<Integer, Set<Integer>> g2i = new HashMap<>();
-        for(int i=0; i<n; i++){
-            ig.put(i, new HashSet<>());
-        }
-        findgroup(group, i2g, g2i,gg);
-        for(int i=0; i<es.size(); i++){
-            List<Integer> frs = es.get(i);
-            for(int fr: frs){
-                int to = i;
-                ig.computeIfAbsent(fr,k-> new HashSet<>()).add(to);
-                int fg = i2g[fr];
-                int tg = i2g[to];
-                gg.computeIfAbsent(fg,k-> new HashSet<>()).add(tg);
-            }
-        }
-        List<Integer> glist = topo(gg);
-        if(glist==null){
-            return new int[0];
-        }
-        List<Integer> res = new ArrayList<>();
-        for(int i=0; i<glist.size(); i++){
-            int gn = glist.get(i);
-            Map<Integer, Set<Integer>> subg = subg(gn, ig, g2i.get(gn), i2g);
-            List<Integer> ilist = topo(subg);
-            if(ilist == null){
-                return new int[0];
-            }else{
-                res.addAll(ilist);
-            }
-        }
-        int[] rr = new int[n];
-        for(int i=0; i<n; i++){
-            rr[i] = res.get(i);
-        }
-        return rr;
-    }
+    Map<Integer, Set<Integer>> g1 = new HashMap<>();
+    Map<Integer, Set<Integer>> g2 = new HashMap<>();
+    Map<Integer, Set<Integer>> rgm = new HashMap<>();
 
-    private List<Integer> topo(Map<Integer,Set<Integer>> g){
-        List<Integer> res = new ArrayList<>();
-        Map<Integer,Integer> color = new HashMap<>();
-        for(int k: g.keySet()){
-            if(!color.containsKey(k)){
-                boolean bad = dfs(k, g, res, color);
-                if(bad){
+    private List<Integer> topo(Map<Integer, Set<Integer>> g) {
+        Map<Integer, Integer> st = new HashMap<>();
+        List<Integer> cur = new ArrayList<>();
+        for (int k : g.keySet()) {
+            if (st.getOrDefault(k, 0) == 0) {
+                boolean bad = dfs(g, k, st, cur);
+                if (bad) {
                     return null;
                 }
             }
         }
-        Collections.reverse(res);
-        return res;
+        Collections.reverse(cur);
+        return cur;
     }
 
-    // return bad or not
-    private boolean dfs(int i, Map<Integer, Set<Integer>> g, List<Integer> res, Map<Integer,Integer> color){
-        color.put(i, 1);
-        for(int ne: g.getOrDefault(i, new HashSet<>())){
-            if(ne==i){
-                continue;
-            }
-            if(!color.containsKey(ne)){
-                boolean later = dfs(ne, g, res, color);
-                if(later){
-                    return true;
-                }
-            }else if(color.get(ne) == 1){
+    private boolean dfs(Map<Integer, Set<Integer>> g, int i, Map<Integer, Integer> st, List<Integer> l) {
+        st.put(i, 1);
+        for (int ne : g.getOrDefault(i, Set.of())) {
+            int cst = st.getOrDefault(ne, 0);
+            if (cst == 1) {
                 return true;
             }
+            if (cst == 0) {
+                boolean later = dfs(g, ne, st, l);
+                if (later) {
+                    return true;
+                }
+            }
         }
-        color.put(i, 2);
-        res.add(i);
+        st.put(i, 2);
+        l.add(i);
         return false;
     }
 
-    private Map<Integer, Set<Integer>> subg(int gn, Map<Integer,Set<Integer>> g, Set<Integer> nodes, int[] i2g){
-        Map<Integer, Set<Integer>> res = new HashMap<>();
-        for(int n: nodes){
-            res.put(n, new HashSet<>());
-            Set<Integer> nexts= g.getOrDefault(n, new HashSet<>());
-            for(int ne: nexts){
-                if(i2g[ne] == gn){
-                    res.get(n).add(ne);
+    public int[] sortItems(int n, int m, int[] group, List<List<Integer>> beforeItems) {
+        int fg = m + 1;
+        for (int i = 0; i < n; ++i) {
+            if (group[i] == -1) {
+                group[i] = fg++;
+            }
+            rgm.computeIfAbsent(group[i], p -> new HashSet<>()).add(i);
+        }
+        for (int i = 0; i < beforeItems.size(); ++i) {
+            List<Integer> bli = beforeItems.get(i);
+            int gi = group[i];
+            for (int bi : bli) {
+                int gbi = group[bi];
+                if (gbi != gi) {
+                    g1.computeIfAbsent(gbi, p -> new HashSet<>()).add(gi);
                 }
+                g2.computeIfAbsent(bi, p -> new HashSet<>()).add(i);
+            }
+        }
+        for (int i = 0; i < n; ++i) {
+            if (!g1.containsKey(group[i])) {
+                g1.put(group[i], Set.of());
+            }
+        }
+        List<Integer> groups = topo(g1);
+        if (groups == null) {
+            return new int[0];
+        }
+        int[] res = new int[n];
+        int ri = 0;
+        for (int gi : groups) {
+            Set<Integer> ig = rgm.get(gi);
+            Map<Integer, Set<Integer>> cg = new HashMap<>();
+            for (int key : ig) {
+                Set<Integer> ek = g2.getOrDefault(key, Set.of());
+                for (int eik : ek) {
+                    if (ig.contains(eik)) {
+                        cg.computeIfAbsent(key, p -> new HashSet<>()).add(eik);
+                    }
+                }
+                if (!cg.containsKey(key)) {
+                    cg.put(key, Set.of());
+                }
+            }
+            List<Integer> nodes = topo(cg);
+            if (nodes == null) {
+                return new int[0];
+            }
+            for (int ni : nodes) {
+                res[ri++] = ni;
             }
         }
         return res;
-    }
-
-    private void findgroup(int[] group, int[] i2g, Map<Integer, Set<Integer>> g2i,Map<Integer,Set<Integer>> gg){
-        int n = group.length;
-        int maxseen = 0;
-        for(int i=0; i<n; i++){
-            if(group[i] != -1){
-                int gn = group[i];
-                i2g[i] = gn;
-                maxseen = Math.max(maxseen, gn);
-                g2i.computeIfAbsent(gn,k-> new HashSet<>()).add(i);
-                gg.put(gn, new HashSet<>());
-            }
-        }
-        maxseen++;
-        for(int i=0; i<n;i++){
-            if(group[i] == -1){
-                i2g[i] = maxseen;
-                g2i.computeIfAbsent(maxseen, k-> new HashSet<>()).add(i);
-                gg.put(maxseen, new HashSet<>());
-                maxseen++;
-            }
-        }
-    }
-
-
-    public static void main(String[] args) throws IOException {
-        /*
-        String file = "E:\\dev\\project\\JoshLeet\\tests\\sol.txt";
-        BufferedReader reader = new BufferedReader(new FileReader(new File(file)));
-        String n = reader.readLine();
-        String m = reader.readLine();
-        String groups = reader.readLine();
-        String dep = reader.readLine();
-        System.out.println(Arrays.toString(new SortItemsByGroupRespectingDependencies().sortItems(Integer.valueOf(n),Integer.valueOf(m), ArrayUtils.read1d(groups), ArrayUtils.readAsListUneven(dep))));
-
-        */
-
-        System.out.println(Arrays.toString(new SortItemsByGroupRespectingDependencies().sortItems(8, 2, ArrayUtils.read1d("[-1,-1,1,0,0,1,0,-1]"), ArrayUtils.readAsListUneven("[[],[6],[5],[6],[3,6],[],[],[]]"))));
-        System.out.println(Arrays.toString(new SortItemsByGroupRespectingDependencies().sortItems(8, 2, ArrayUtils.read1d("[-1,-1,1,0,0,1,0,-1]"), ArrayUtils.readAsListUneven("[[],[6],[5],[6],[3],[],[4],[]]"))));
-        System.out.println(Arrays.toString(new SortItemsByGroupRespectingDependencies().sortItems(5, 5, ArrayUtils.read1d("[2,0,-1,3,0]"), ArrayUtils.readAsListUneven("[[2,1,3],[2,4],[],[],[]]"))));
-
     }
 }
