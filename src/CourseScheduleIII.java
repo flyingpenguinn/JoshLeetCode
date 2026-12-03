@@ -1,63 +1,37 @@
-import base.ArrayUtils;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.PriorityQueue;
 
-import java.io.*;
-import java.util.*;
-
-/*
-LC#630
-There are n different online courses numbered from 1 to n. Each course has some duration(course length) t and closed on dth day. A course should be taken continuously for t days and must be finished before or on the dth day. You will start at the 1st day.
-
-Given n online courses represented by pairs (t,d), your task is to find the maximal number of courses that can be taken.
-
-Example:
-
-Input: [[100, 200], [200, 1300], [1000, 1250], [2000, 3200]]
-Output: 3
-Explanation:
-There're totally 4 courses, but you can take 3 courses at most:
-First, take the 1st course, it costs 100 days so you will finish it on the 100th day, and ready to take the next course on the 101st day.
-Second, take the 3rd course, it costs 1000 days so you will finish it on the 1100th day, and ready to take the next course on the 1101st day.
-Third, take the 2nd course, it costs 200 days so you will finish it on the 1300th day.
-The 4th course cannot be taken now, since you will finish it on the 3300th day, which exceeds the closed date.
-
-
-Note:
-
-The integer 1 <= d, t, n <= 10,000.
-You can't take two courses simultaneously.
-
- */
+// 630 Course Schedule III. Redo 2026-12-03 (2 WA).
+// Exchange 1 (order): a feasible set can always be taken in deadline order (adjacent swap: the course moved later
+// ends at T <= y_b < y_a). Exchange 2 (choice): if the new course does not fit, swap it with the longest taken one
+// only when it is SHORTER - same count, less total time. "Can it fit after the swap" is the wrong test (WA 2):
+// swapping in a longer course keeps the count but leaves less room for later courses.
 public class CourseScheduleIII {
-    // lots of false starts: dp will TLE due to O(n*t) complexity
-    // cant just pick the shortest from all available ones, counter example: [5,100], [6,6],[6,12]. 5, 100 could have been started later
-    // can't just pick the earliest must-start ones and use this algo. counter example: [[10,12],[6,15],[1,12],[3,20],[10,19]]. it throws away long periods too quickly
-    // can't just pick the earliest end course: later ones maybe shorter. counter example: [10,11], [9,12],[8,17]. but we can swap 8,17 and 10,11
-    // so have to sort by end time then swap longer periods out when we hit a snag like below. it's a variation of the standard max number interval selection problem that we apply swapping
     public int scheduleCourse(int[][] a) {
-        Arrays.sort(a, (x,y)-> Integer.compare(x[1], y[1]));
-        PriorityQueue<int[]> pq = new PriorityQueue<>(((x,y)-> Integer.compare(y[0],x[0])));
-        int time = 0;
-        int res = 0;
-        for(int i=0; i<a.length;i++){
-            if(time + a[i][0]<= a[i][1]){
-                time += a[i][0];
-                pq.offer(a[i]);
-                res++;
-            }else if(!pq.isEmpty()){
-                int[] top = pq.peek();
-                if(top[0]>=a[i][0]){
-                    pq.poll();
-                    pq.offer(a[i]);
-                    time -= top[0]-a[i][0];
-                }// otherwise unsavable throw away
-
+        int n = a.length;
+        Arrays.sort(a, (x, y) -> Integer.compare(x[1], y[1]));
+        PriorityQueue<Integer> pq = new PriorityQueue<>(Collections.reverseOrder());
+        int cend = 0;
+        for (int i = 0; i < n; ++i) {
+            int dur = a[i][0];
+            int end = a[i][1];
+            if (cend + dur > end) {
+                if (pq.isEmpty()) {
+                    continue;
+                }
+                int longest = pq.poll();
+                if (longest > dur) {
+                    pq.offer(dur);
+                    cend = cend - longest + dur;
+                } else {
+                    pq.offer(longest);
+                }
+            } else {
+                pq.offer(dur);
+                cend += dur;
             }
         }
-        return res;
-    }
-
-    public static void main(String[] args) throws IOException {
-        System.out.println(new CourseScheduleIII().scheduleCourse(ArrayUtils.read("[[100, 200], [200, 1300], [1000, 1250], [2000, 3200]]")));
-        //   System.out.println(new CourseScheduleIII().scheduleCourse(ArrayUtils.read("[[10,12],[6,15],[1,12],[3,20],[10,19]]")));
+        return pq.size();
     }
 }
