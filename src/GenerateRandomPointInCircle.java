@@ -27,21 +27,21 @@ import java.util.Random;
 
 public class GenerateRandomPointInCircle {
     public static void main(String[] args) {
-        Solution solution = new Solution(0.01, -73839.1, -3289891.3);
+        RandomPointSolution solution = new RandomPointSolution(0.01, -73839.1, -3289891.3);
         for (int i = 0; i < 30000; i++) {
             solution.randPoint();
         }
     }
 }
 
-class Solution {
+class RandomPointSolution {
     Random ran = new Random();
     double xc;
     double yc;
     double pi = Math.PI;
     double ra;
 
-    public Solution(double ra, double xc, double yc) {
+    public RandomPointSolution(double ra, double xc, double yc) {
         this.xc = xc;
         this.yc = yc;
         this.ra = ra;
