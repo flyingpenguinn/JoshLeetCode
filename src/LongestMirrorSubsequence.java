@@ -1,55 +1,56 @@
+// BW 12/5 Q4. Redo 2026-12-07 (contest: interval dp storing the best length -> WA).
+// One cut separates the two halves -> prefix table + suffix table, push-style 0/1 knapsack on (count, sum):
+// dp1[i][picked][s] = using a[0..i-1] (a[i] is next), can we pick `picked` numbers with sum s.
+// dp2[i][picked][s] = using a[i..n-1], same question.
+// even: dp1[i] & dp2[i] (cut at i); odd: dp1[i] & dp2[i+1] (a[i] is the ignored middle).
+// Lesson: halves must match by equality -> store feasibility over the full key, not an optimum.
 public class LongestMirrorSubsequence {
+    private int range = 1000;
+    private int max = 20;
+    private int base = range + 2 * max;
+
     public int longestMirrorSubsequence(int[] a) {
         int n = a.length;
-        int H = n / 2;                 // each half has at most n/2 numbers
-        int OFF = 20 * H;              // |sum of h numbers| <= 20 * h
-        int W = 2 * OFF + 1;
-        // pre[i][h][s]: can we pick exactly h numbers from a[0..i) with sum s - OFF
-        boolean[][][] pre = new boolean[n + 1][H + 1][W];
-        pre[0][0][OFF] = true;
+        boolean[][][] dp1 = new boolean[n + 1][n / 2 + 2][range + base + 10];
+        dp1[0][0][base] = true;
         for (int i = 0; i < n; ++i) {
-            for (int h = 0; h <= H; ++h) {
-                for (int s = 0; s < W; ++s) {
-                    if (!pre[i][h][s]) {
+            int v = a[i];
+            for (int picked = 0; picked <= n / 2; ++picked) {
+                for (int sum = -range; sum <= range; ++sum) {
+                    int rsum = sum + base;
+                    if (!dp1[i][picked][rsum]) {
                         continue;
                     }
-                    pre[i + 1][h][s] = true;                 // skip a[i]
-                    if (h + 1 <= H) {
-                        pre[i + 1][h + 1][s + a[i]] = true;  // take a[i]
-                    }
+                    dp1[i + 1][picked][rsum] = true;
+                    dp1[i + 1][picked + 1][rsum + v] = true;
                 }
             }
         }
-        // suf[i][h][s]: same, but from a[i..n), filled right to left
-        boolean[][][] suf = new boolean[n + 1][H + 1][W];
-        suf[n][0][OFF] = true;
+        boolean[][][] dp2 = new boolean[n + 1][n / 2 + 2][range + base + 10];
+        dp2[n][0][base] = true;
         for (int i = n - 1; i >= 0; --i) {
-            for (int h = 0; h <= H; ++h) {
-                for (int s = 0; s < W; ++s) {
-                    if (!suf[i + 1][h][s]) {
+            int v = a[i];
+            for (int picked = 0; picked <= n / 2; ++picked) {
+                for (int sum = -range; sum <= range; ++sum) {
+                    int rsum = sum + base;
+                    if (!dp2[i + 1][picked][rsum]) {
                         continue;
                     }
-                    suf[i][h][s] = true;
-                    if (h + 1 <= H) {
-                        suf[i][h + 1][s + a[i]] = true;
-                    }
+                    dp2[i][picked][rsum] = true;
+                    dp2[i][picked + 1][rsum + v] = true;
                 }
             }
         }
-        int res = 1;                   // length 1 is always a mirror
-        for (int cut = 0; cut <= n; ++cut) {
-            for (int h = 1; h <= H; ++h) {
-                for (int s = 0; s < W; ++s) {
-                    if (!pre[cut][h][s]) {
-                        continue;
+        int res = 1;
+        for (int i = 1; i < n; ++i) {
+            for (int len = 1; len <= n / 2; ++len) {
+                for (int sum = -range; sum <= range; ++sum) {
+                    int rsum = sum + base;
+                    if (dp1[i][len][rsum] && dp2[i][len][rsum]) {
+                        res = Math.max(res, len + len);
                     }
-                    // even: left half in a[0..cut), right half in a[cut..n)
-                    if (suf[cut][h][s]) {
-                        res = Math.max(res, 2 * h);
-                    }
-                    // odd: a[cut] is the middle, right half in a[cut+1..n)
-                    if (cut < n && suf[cut + 1][h][s]) {
-                        res = Math.max(res, 2 * h + 1);
+                    if (dp1[i][len][rsum] && dp2[i + 1][len][rsum]) {
+                        res = Math.max(res, len * 2 + 1);
                     }
                 }
             }
