@@ -53,22 +53,26 @@ public class MinOperationsToAchieveAtlestKpeaksII {
             g[m++] = x;
         }
         long best = INF;
+        // allocate once, reuse for every c0 and every step (allocating per step was ~2.7 s)
+        long[][] v = new long[k + 1][m];
+        long[][] p = new long[k + 1][m];
+        long[][] nv = new long[k + 1][m];
+        long[][] np = new long[k + 1][m];
+        long[] pre = new long[m];
+        long[] suf = new long[m + 1];
         for (int c0 = 0; c0 < m; ++c0) {
             if (g[c0] > a[0]) {
                 break;
             }
-            long[][] v = new long[k + 1][m];
-            long[][] p = new long[k + 1][m];
             fill(v);
             fill(p);
             v[0][c0] = a[0] - g[c0];
             for (int i = 0; i + 1 < n; ++i) {
                 long x = a[i + 1];
-                long[][] nv = new long[k + 1][m];
-                long[][] np = new long[k + 1][m];
                 fill(nv);
                 fill(np);
-                for (int j = 0; j <= k; ++j) {
+                int maxJ = Math.min(k, (i + 1) / 2 + 1); // positions 0..i hold at most this many peaks
+                for (int j = 0; j <= maxJ; ++j) {
                     // non-peak -> non-peak: no constraint between them
                     long mn = INF;
                     for (int c = 0; c < m; ++c) {
@@ -85,8 +89,6 @@ public class MinOperationsToAchieveAtlestKpeaksII {
                         np[nj][c] = Math.min(np[nj][c], v[j][c]);
                     }
                     // peak (at i, left value g[cl]) -> non-peak at i+1 with value g[c2]: pay the peak
-                    long[] pre = new long[m];
-                    long[] suf = new long[m + 1];
                     suf[m] = INF;
                     for (int c = 0; c < m; ++c) {
                         pre[c] = Math.min(c > 0 ? pre[c - 1] : INF, p[j][c]);
@@ -103,8 +105,12 @@ public class MinOperationsToAchieveAtlestKpeaksII {
                         }
                     }
                 }
+                long[][] t = v;
                 v = nv;
+                nv = t;
+                t = p;
                 p = np;
+                np = t;
             }
             for (int c = 0; c < m; ++c) {
                 best = Math.min(best, v[k][c]);
