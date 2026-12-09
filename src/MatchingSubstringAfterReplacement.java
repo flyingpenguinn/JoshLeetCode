@@ -1,47 +1,37 @@
-import base.ArrayUtils;
-
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 
+// 2301. redo 2026-12-08 (daily): brute force over every start, O(n*m) = 2.5e7 worst case.
+// mapping [old,new] replaces old in t -> check m[tc] contains sc.
+// one WA first: forgot the window bound i+tn-1 < sn.
 public class MatchingSubstringAfterReplacement {
-    public boolean matchReplacement(String t, String s, char[][] mappings) {
-        Map<Character, Set<Character>> mm = new HashMap<>();
-        for (char[] m : mappings) {
-            char v1 = m[0];
-            char v2 = m[1];
-            mm.computeIfAbsent(v1, k -> new HashSet<>()).add(v2);
+    public boolean matchReplacement(String s, String t, char[][] mappings) {
+        int sn = s.length();
+        int tn = t.length();
+        Map<Character, Set<Character>> m = new HashMap<>();
+        for (char[] cm : mappings) {
+            char oldc = cm[0];
+            char newc = cm[1];
+            m.computeIfAbsent(oldc, p -> new HashSet<>()).add(newc);
         }
-        for (int i = 0; i + s.length() - 1 < t.length(); ++i) {
-            int j = 0;
-            Map<Character, Character> rm = new HashMap<>();
-            while (j < s.length()) {
-                char tc = t.charAt(i+j);
-                char sc = s.charAt(j);
-                if(tc==sc){
-                    ++j;
-                }else if(rm.containsKey(sc) && rm.get(sc) == tc){
-                    ++j;
-                }else if(mm.getOrDefault(sc, new HashSet<>()).contains(tc)){
-                    rm.put(sc, tc);
-                    ++j;
-                }else{
-                    break; // not mapped
+        for (int i = 0; i + tn - 1 < sn; ++i) {
+            boolean bad = false;
+            for (int j = 0; j < tn; ++j) {
+                char sc = s.charAt(i + j);
+                char tc = t.charAt(j);
+                if (sc != tc) {
+                    if (!m.getOrDefault(tc, Set.of()).contains(sc)) {
+                        bad = true;
+                        break;
+                    }
                 }
             }
-            if(j==s.length()){
+            if (!bad) {
                 return true;
             }
         }
         return false;
     }
-
-
-
-
-    public static void main(String[] args) {
-        System.out.println(new MatchingSubstringAfterReplacement().matchReplacement("6twu7otvh677372m6r7u0aa9sr7xkchqmd44ij8wjeq82hsgaesckty82b6u3unz0uieko10a3", "6twu7otvh677372m6r7u0a495r7xkchqmd44ij8wjeq82h5gaesckty82b6u3unz0ulekol0", ArrayUtils.readAsChar("[[l,i],[5,s],[l,1],[4,a]]")));
-    }
-
 }
