@@ -48,3 +48,33 @@ public class SplitArrayWithSameAverage {
         return false;
     }
 }
+
+// same push-style dp with a boolean table instead of HashSet: dp[pick][sum].
+// O(n * n/2 * S) = 30 * 15 * 3e5 ~ 1.35e8 simple checks, fine.
+class SplitArraySameAverageBoolDp {
+    public boolean splitArraySameAverage(int[] a) {
+        int n = a.length;
+        int allsum = 0;
+        for (int ai : a) {
+            allsum += ai;
+        }
+        boolean[][] dp = new boolean[n / 2 + 1][allsum + 1];
+        dp[0][0] = true;
+        for (int i = 0; i < n; ++i) {
+            int v = a[i];
+            for (int pick = n / 2 - 1; pick >= 0; --pick) {
+                for (int oldv = 0; oldv + v <= allsum; ++oldv) {
+                    if (!dp[pick][oldv]) {
+                        continue;
+                    }
+                    int newv = oldv + v;
+                    if (newv * n == allsum * (pick + 1)) {
+                        return true;
+                    }
+                    dp[pick + 1][newv] = true;
+                }
+            }
+        }
+        return false;
+    }
+}
