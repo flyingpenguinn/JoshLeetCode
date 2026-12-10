@@ -1,69 +1,66 @@
-import base.ArrayUtils;
-
 import java.util.*;
 
+// 2127. redo 2026-12-10 (iPad, ~20 min, 3 WA: 2 on the dfs cycle length, 1 on taking max instead of summing 2-cycles).
+// shapes: a cycle of length > 2 sits alone; every 2-cycle u<->v plus the longest chain into u and into v
+// forms a line, and all such lines can share one table -> answer = max(longest big cycle, sum of 2-cycle lines).
+// dfs (colors + position on the current path) for cycle lengths; Kahn peeling for the longest chain into each node.
 public class MaxEmployeesInvitedToMeeting {
-    // either circle, or dags joined by a circle of 2 nodes linking each other. we can add those dags together
-    private int[] st;
     private int maxcycle = 0;
-    private Map<Integer, List<Integer>> rg = new HashMap<>(); // reverse graph. note the reverse graph
-    private Set<Integer> pset = new HashSet<>();
 
-    public int maximumInvitations(int[] a) {
-        int n = a.length;
-        st = new int[n];
-        List<int[]> pairs = new ArrayList<>();
+    public int maximumInvitations(int[] f) {
+        int n = f.length;
+        int[] st = new int[n];
+        int[] ind = new int[n];
+        int[] seq = new int[n];
         for (int i = 0; i < n; ++i) {
             if (st[i] == 0) {
-                dfs(a, i, 0, new HashMap<>());
+                dfs(f, i, st, 0, seq);
             }
-            if (a[a[i]] == i && i < a[i]) {
-                pairs.add(new int[]{i, a[i]});
-                pset.add(i);
-                pset.add(a[i]);
+            int ne = f[i];
+            ++ind[ne];
+        }
+        int[] dep = new int[n];
+        Deque<Integer> q = new ArrayDeque<>();
+        for (int i = 0; i < n; ++i) {
+            if (ind[i] == 0) {
+                q.offerLast(i);
+                dep[i] = 0;
             }
-            rg.computeIfAbsent(a[i], k -> new ArrayList<>()).add(i);
         }
-        int res = 0;
-        for (int[] pair : pairs) {
-            // we work on reverse graph which is a dag
-            int cur = dfsrg(pair[0]) + dfsrg(pair[1]);
-            res += cur;
+        while (!q.isEmpty()) {
+            int top = q.pollFirst();
+            int ne = f[top];
+            dep[ne] = Math.max(dep[ne], dep[top] + 1);
+            --ind[ne];
+            if (ind[ne] == 0) {
+                q.offerLast(ne);
+            }
         }
-        return Math.max(res, maxcycle);
+        int res = maxcycle;
+        int twos = 0;
+        for (int i = 0; i < n; ++i) {
+            int ne = f[i];
+            if (i < ne && f[ne] == i) {
+                int v1 = dep[ne];
+                int v2 = dep[i];
+                int cur = v1 + v2 + 2;
+                twos += cur;
+            }
+        }
+        res = Math.max(res, twos);
+        return res;
     }
 
-    // rg is a dag
-    private int dfsrg(int i) {
-        int cur = 0;
-        for (int j : rg.getOrDefault(i, new ArrayList<>())) {
-            if (pset.contains(j)) {
-                continue;
-            }
-            cur = Math.max(cur, dfsrg((j)));
-        }
-        return cur + 1;
-    }
-
-    private void dfs(int[] a, int i, int index, Map<Integer, Integer> pre) {
-        int ne = a[i];
-        if (st[ne] == 2) {
-            return;
-        }
+    private void dfs(int[] f, int i, int[] st, int cseq, int[] seq) {
         st[i] = 1;
-        if (pre.containsKey(ne)) {
-            int preindex = pre.get(ne);
-            int clen = index - preindex + 1;
-            maxcycle = Math.max(maxcycle, clen);
-        } else {
-            pre.put(i, index);
-            dfs(a, ne, index + 1, pre);
-            pre.remove(i);
+        int ne = f[i];
+        ++cseq;
+        seq[i] = cseq;
+        if (st[ne] == 1) {
+            maxcycle = Math.max(maxcycle, cseq - seq[ne] + 1);
+        } else if (st[ne] == 0) {
+            dfs(f, ne, st, cseq, seq);
         }
         st[i] = 2;
-    }
-
-    public static void main(String[] args) {
-        System.out.println(new MaxEmployeesInvitedToMeeting().maximumInvitations(ArrayUtils.read1d("[1,0,3,2,5,6,7,4,9,8,11,10,11,12,10]")));
     }
 }
