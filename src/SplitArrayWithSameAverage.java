@@ -1,4 +1,4 @@
-import java.util.HashSet;
+import java.util.*;
 import java.util.Set;
 
 /*
@@ -72,6 +72,64 @@ class SplitArraySameAverageBoolDp {
                         return true;
                     }
                     dp[pick + 1][newv] = true;
+                }
+            }
+        }
+        return false;
+    }
+}
+
+// redo 2026-12-11: meet in the middle + mean shift. b[i] = n*a[i] - S, find a non-empty proper subset with sum 0.
+// left half: map sum -> masks (so the "full left + full right" pick can be rejected); right half: look up -sum.
+// one-side-only zero sums checked separately (2 WA: missed them at first).
+class SplitArraySameAverageMitm {
+    public boolean splitArraySameAverage(int[] a) {
+        int n = a.length;
+        if (n == 1) {
+            return false;
+        }
+        int allsum = 0;
+        for (int ai : a) {
+            allsum += ai;
+        }
+        int[] b = new int[n];
+        for (int i = 0; i < n; ++i) {
+            b[i] = n * a[i] - allsum;
+        }
+        Map<Integer, List<Integer>> first = new HashMap<>();
+        int half = n / 2;
+        for (int st = 1; st < (1 << half); ++st) {
+            int sum = 0;
+            for (int i = 0; i < half; ++i) {
+                if (((st >> i) & 1) == 1) {
+                    sum += b[i];
+                }
+            }
+            if (sum == 0) {
+                return true;
+            }
+            first.computeIfAbsent(sum, p -> new ArrayList<>()).add(st);
+        }
+        int rem = n - half;
+        for (int st = 1; st < (1 << rem); ++st) {
+            int sum = 0;
+            for (int i = half; i < n; ++i) {
+                int sti = i - half;
+                if (((st >> sti) & 1) == 1) {
+                    sum += b[i];
+                }
+            }
+            if (sum == 0) {
+                return true;
+            }
+            List<Integer> cfirst = first.getOrDefault(-sum, List.of());
+            if (cfirst.size() > 1) {
+                return true;
+            } else if (cfirst.size() == 1) {
+                int otherst = cfirst.get(0);
+                int full = (st << half) + otherst;
+                if (full + 1 != (1 << n)) {
+                    return true;
                 }
             }
         }
