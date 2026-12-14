@@ -13,21 +13,19 @@ public class NextGreaterNumericallyBalancedNumber {
 
     public int nextBeautifulNumber(int n) {
         if (!init) {
-            for (int st = 1; st < (1 << 9) - 1; ++st) {
-                for (int len = 1; len <= lenlimit; ++len) {
-                    int cntlen = 0;
-                    int[] cnt = new int[10];
-                    for (int i = 1; i <= 9; ++i) {
-                        if (((st >> (i - 1)) & 1) == 1) {
-                            cntlen += i;
-                            cnt[i] = i;
-                        }
+            for (int st = 1; st < (1 << 9); ++st) {
+                int cntlen = 0;
+                int[] cnt = new int[10];
+                for (int i = 1; i <= 9; ++i) {
+                    if (((st >> (i - 1)) & 1) == 1) {
+                        cntlen += i;
+                        cnt[i] = i;
                     }
-                    if (cntlen != len) {
-                        continue;
-                    }
-                    solve(len, cnt);
                 }
+                if (cntlen > lenlimit) {
+                    continue;
+                }
+                solve(cntlen, cnt);
             }
             Collections.sort(cand);
             init = true;
