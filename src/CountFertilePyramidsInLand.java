@@ -1,7 +1,7 @@
 // LC 2088 Count Fertile Pyramids in a Land. Redo 2026-12-13 (daily). Brute force: from each apex, extend row by row
 // while the row span [j - d, j + d] is all 1s (row prefix sums, O(1) per row); a run of h rows gives h - 1 pyramids.
 // Inverse pyramids = same scan going upward. Worst case m * n * min(m, n / 2) ~ 2.2e7 with m * n <= 1e5.
-// O(mn) alternative: dp[i][j] = min(dp[i+1][j-1], dp[i+1][j], dp[i+1][j+1]) + 1 (same shape as 221 Maximal Square).
+// O(mn) version: CountFertilePyramidsInLandDp below (same "three shifted copies, min + 1" shape as 221 Maximal Square).
 public class CountFertilePyramidsInLand {
     public int countPyramids(int[][] a) {
         int m = a.length;
@@ -43,6 +43,44 @@ public class CountFertilePyramidsInLand {
                     int rows = Math.abs(lastk - i) + 1;
 
                     res += rows - 1;
+                }
+            }
+        }
+        return res;
+    }
+}
+
+// O(mn) rewrite (2026-12-13, Josh). dp[i][j] = tallest pyramid with apex (i, j) = min of the three cells below + 1.
+// The inverse pass reuses dp without clearing: a 1-cell in row i - 1 is always rewritten before row i reads it,
+// and 0-cells stay 0 from the first pass.
+class CountFertilePyramidsInLandDp {
+    public int countPyramids(int[][] a) {
+        int m = a.length;
+        int n = a[0].length;
+        int[][] dp = new int[m][n];
+        int res = 0;
+        for (int i = m - 1; i >= 0; --i) {
+            for (int j = 0; j < n; ++j) {
+                if (a[i][j] == 1) {
+                    int v1 = i == m - 1 ? 0 : dp[i + 1][j];
+                    int v2 = (i == m - 1 || j == n - 1) ? 0 : dp[i + 1][j + 1];
+                    int v3 = (i == m - 1 || j == 0) ? 0 : dp[i + 1][j - 1];
+                    dp[i][j] = Math.min(v1, Math.min(v2, v3)) + 1;
+                    int cur = dp[i][j] - 1;
+                    res += cur;
+                }
+            }
+        }
+
+        for (int i = 0; i < m; ++i) {
+            for (int j = 0; j < n; ++j) {
+                if (a[i][j] == 1) {
+                    int v1 = (i == 0 ? 0 : dp[i - 1][j]);
+                    int v2 = (i == 0 || j == n - 1) ? 0 : dp[i - 1][j + 1];
+                    int v3 = (i == 0 || j == 0) ? 0 : dp[i - 1][j - 1];
+                    dp[i][j] = Math.min(v1, Math.min(v2, v3)) + 1;
+                    int cur = dp[i][j] - 1;
+                    res += cur;
                 }
             }
         }
