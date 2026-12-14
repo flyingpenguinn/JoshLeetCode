@@ -22,10 +22,13 @@ public class NextGreaterNumericallyBalancedNumber {
                         cnt[i] = i;
                     }
                 }
-                if (cntlen > lenlimit) {
-                    continue;
+
+                for (int len = 1; len <= lenlimit; ++len) {
+                    if (cntlen != len) {
+                        continue;
+                    }
+                    solve(len, cnt);
                 }
-                solve(cntlen, cnt);
             }
             Collections.sort(cand);
             init = true;
