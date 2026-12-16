@@ -1,7 +1,7 @@
 import java.util.*;
 
 // 2736. Maximum Sum Queries
-// Redo 2026-12-16 (Josh): offline. Points sorted by nums1 desc, queries by x desc; insert points with nums1 >= x into a
+// 2026-12-16 (Josh): first own solve. Offline. Points sorted by nums1 desc, queries by x desc; insert points with nums1 >= x into a
 // max BIT indexed by reversed rank of nums2 (larger nums2 -> smaller index), so "nums2 >= y" becomes a prefix max.
 // O((n + q) log n). nums1 + nums2 <= 2e9 still fits in int.
 public class MaxSumQueries {
@@ -80,7 +80,7 @@ public class MaxSumQueries {
     }
 }
 
-// 2023 version: same offline sweep, but a TreeMap staircase (keep only (y, sum) not dominated by a larger y with a larger sum)
+// 2023 version, not Josh's own code (reference copied at the time): same offline sweep, but a TreeMap staircase (keep only (y, sum) not dominated by a larger y with a larger sum)
 // instead of a BIT.
 class MaxSumQueriesStaircase {
 
