@@ -1,8 +1,88 @@
-import base.ArrayUtils;
-
 import java.util.*;
 
+// 2736. Maximum Sum Queries
+// Redo 2026-12-16 (Josh): offline. Points sorted by nums1 desc, queries by x desc; insert points with nums1 >= x into a
+// max BIT indexed by reversed rank of nums2 (larger nums2 -> smaller index), so "nums2 >= y" becomes a prefix max.
+// O((n + q) log n). nums1 + nums2 <= 2e9 still fits in int.
 public class MaxSumQueries {
+    private int[] bit;
+
+    private int q(int i) {
+        int res = -1;
+        while (i > 0) {
+            res = Math.max(res, bit[i]);
+            i -= i & (-i);
+        }
+        return res;
+    }
+
+    private void u(int i, int v) {
+        while (i < bit.length) {
+            bit[i] = Math.max(bit[i], v);
+            i += i & (-i);
+        }
+    }
+
+    public int[] maximumSumQueries(int[] a, int[] b, int[][] qs) {
+        int n = a.length;
+        int qn = qs.length;
+        int[][] nqs = new int[qn][3];
+
+        for (int i = 0; i < qn; ++i) {
+            nqs[i][0] = qs[i][0];
+            nqs[i][1] = qs[i][1];
+            nqs[i][2] = i;
+        }
+        int[] sb = Arrays.copyOf(b, n);
+        Arrays.sort(sb);
+        int rank = 1;
+        TreeMap<Integer, Integer> rm = new TreeMap<>();
+        for (int i = 0; i < n; ++i) {
+            if (i == 0 || sb[i] != sb[i - 1]) {
+                rm.put(sb[i], rank++);
+            }
+        }
+        TreeMap<Integer, Integer> revm = new TreeMap<>();
+        for (int key : rm.keySet()) {
+            int raw = rm.get(key);
+            int revrank = rank - raw;
+            revm.put(key, revrank);
+        }
+        Arrays.sort(nqs, (x, y) -> Integer.compare(y[0], x[0]));
+        bit = new int[rank + 1];
+        Arrays.fill(bit, -1);
+        int j = 0;
+        int[] res = new int[qn];
+        int[][] sa = new int[n][3];
+        for (int i = 0; i < n; ++i) {
+            sa[i][0] = a[i];
+            sa[i][1] = b[i];
+            sa[i][2] = a[i] + b[i];
+        }
+        Arrays.sort(sa, (x, y) -> Integer.compare(y[0], x[0]));
+        for (int i = 0; i < qn; ++i) {
+            while (j < n && sa[j][0] >= nqs[i][0]) {
+                int jrank = revm.get(sa[j][1]);
+                int jrankv = sa[j][2];
+                u(jrank, jrankv);
+                ++j;
+            }
+            int cv = -1;
+            Integer lookup1 = rm.ceilingKey(nqs[i][1]);
+            if (lookup1 != null) {
+                int rrank = rank - rm.get(lookup1);
+                cv = q(rrank);
+            }
+            int index = nqs[i][2];
+            res[index] = cv;
+        }
+        return res;
+    }
+}
+
+// 2023 version: same offline sweep, but a TreeMap staircase (keep only (y, sum) not dominated by a larger y with a larger sum)
+// instead of a BIT.
+class MaxSumQueriesStaircase {
 
     public int[] maximumSumQueries(int[] nums1, int[] nums2, int[][] queries) {
         int n = nums1.length;
@@ -69,9 +149,4 @@ public class MaxSumQueries {
 
         ysum.put(y, sum);
     }
-
-    public static void main(String[] args) {
-        System.out.println(Arrays.toString(new MaxSumQueries().maximumSumQueries(ArrayUtils.read1d("[3,2,5]"), ArrayUtils.read1d("[2,3,4]"), ArrayUtils.read("[[4,4],[3,2],[1,1]]"))));
-    }
-
 }
