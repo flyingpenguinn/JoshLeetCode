@@ -1,6 +1,61 @@
 import java.util.Arrays;
 
+// 1840. Maximum Building Height. Redo 2026-12-17 (Josh).
+// Sort restrictions; left-to-right then right-to-left scans on restriction points only give each point its true cap.
+// Between adjacent points (i, a) and (j, b) with d = j - i: x <= a + p and x <= b + (d - p), add them -> peak
+// floor((a + b + d) / 2) (|a - b| <= d after the scans). Building 1 (height 0) starts the first segment; the last
+// point climbs freely to n. O(r log r). Bugs fixed on the way: missing first segment, rn vs n, right scan start at
+// rn + 1 (must be n + 1), int overflow in a + b + d.
 public class MaxBuildingHeight {
+
+    public int maxBuilding(int n, int[][] rests) {
+        int rn = rests.length;
+        if (rn == 0) {
+            return n - 1;
+        }
+        Arrays.sort(rests, (x, y) -> Integer.compare(x[0], y[0]));
+
+        int lastindex = 1;
+        int lasth = 0;
+        int res = 0;
+        int[] a = new int[rn];
+        for (int i = 0; i < rn; ++i) {
+            int index = rests[i][0];
+            int capht = rests[i][1];
+            int diff = index - lastindex;
+            int maxpossible = lasth + diff;
+            a[i] = Math.min(maxpossible, capht);
+            lasth = a[i];
+            lastindex = index;
+        }
+        int Max = (int) 1e9 + 10;
+        lastindex = n + 1;
+        lasth = Max;
+        for (int i = rn - 1; i >= 0; --i) {
+            int index = rests[i][0];
+            int capht = rests[i][1];
+            int diff = lastindex - index;
+            int maxpossible = lasth + diff;
+
+            int ccur = Math.min(maxpossible, capht);
+            a[i] = Math.min(a[i], ccur);
+            lasth = ccur;
+            lastindex = index;
+        }
+        for (int i = 0; i < rn; ++i) {
+            int diff = rests[i][0] - (i == 0 ? 1 : rests[i - 1][0]);
+            long ccur = (0L + (i == 0 ? 0 : a[i - 1]) + a[i] + diff) / 2;
+            res = Math.max(res, (int) ccur);
+        }
+        int lastrest = rests[rn - 1][0];
+        int lastbh = (n - lastrest) + a[rn - 1];
+        res = Math.max(res, lastbh);
+        return res;
+    }
+}
+
+// 2021 version (two scans + binary search for the peak between restrictions).
+class MaxBuildingHeightOld {
     // scan twice: left-> right and right-> left for the appropriate max height for each i
     // then do binary for good number in between
     // scan left to right then right to left for the height restrictions between adjacent buildings.
