@@ -1,4 +1,37 @@
+import java.util.Arrays;
+
+// 3500. Josh's first own solve, daily 2026-12-17.
+// Trick (M16): sum of i * C_i = sum over segment starts of suffix cost, so the k*i term is paid when a segment opens.
 public class MinCosToDivideArrayIntoSubarrays {
+    public long minimumCost(int[] a, int[] cost, int k) {
+        int n = a.length;
+        long[] pa = new long[n];
+        long[] pc = new long[n];
+        long[] sufc = new long[n];
+        for(int i=0; i<n; ++i){
+            pa[i] = (i==0?0: pa[i-1]) + a[i];
+            pc[i] = (i==0?0: pc[i-1]) + cost[i];
+        }
+        for(int i=n-1; i>=0; --i){
+            sufc[i] = (i==n-1? 0: sufc[i+1]) + cost[i];
+        }
+        long[] dp = new long[n+1];
+        long Max = (long)1e18;
+
+        Arrays.fill(dp, Max);
+        dp[n] = 0;
+        for(int i=n-1; i>=0; --i){
+            for(int j=i; j<n; ++j){
+                long cur = pa[j]*(pc[j]-(i==0?0:pc[i-1])) + k* sufc[i] + dp[j+1];
+                dp[i] = Math.min(dp[i], cur);
+            }
+        }
+        return dp[0];
+    }
+}
+
+// 2025-03 version: not Josh's own code (reference copied at the time).
+class MinCosToDivideArrayIntoSubarraysReference {
 
     public long minimumCost(int[] nums, int[] cost, int K) {
         int n = nums.length;
