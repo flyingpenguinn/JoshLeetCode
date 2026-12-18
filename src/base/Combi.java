@@ -7,7 +7,7 @@ public class Combi {
     private static long[] fact;
     private static long[] invFact;
 
-    // call getFacts to init
+    // call getFacts(MAX + 5) once with a constant, not input size: static arrays persist across LC test cases
     private static void getFacts(int n) {
         if (fact == null) {
             fact = new long[n];
