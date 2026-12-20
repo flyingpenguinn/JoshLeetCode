@@ -4,7 +4,69 @@ import java.util.ArrayDeque;
 import java.util.Arrays;
 import java.util.Deque;
 
+// 2104. daily 2026-12-20: sum(max) - sum(min) by contribution; ties broken strict on one side, non-strict on the other.
 public class SumOfSubarrayRanges {
+    public long subArrayRanges(int[] a) {
+        int n = a.length;
+        Deque<Integer> st = new ArrayDeque<Integer>();
+        int[] lsmall = new int[n];
+        int[] rsmall = new int[n];  //
+        Arrays.fill(rsmall, n);
+        Arrays.fill(lsmall, -1);
+        for (int i = 0; i < n; ++i) {
+            while (!st.isEmpty() && a[st.peek()] > a[i]) {
+                rsmall[st.pop()] = i;
+            }
+            st.push(i);
+        }
+        st.clear();
+        for (int i = n - 1; i >= 0; --i) {
+            while (!st.isEmpty() && a[st.peek()] >= a[i]) {
+                lsmall[st.pop()] = i;
+            }
+            st.push(i);
+        }
+
+        int[] lbig = new int[n];
+        int[] rbig = new int[n];  //
+        Arrays.fill(rbig, n);
+        Arrays.fill(lbig, -1);
+        st.clear();
+        for (int i = 0; i < n; ++i) {
+            while (!st.isEmpty() && a[st.peek()] < a[i]) {
+                rbig[st.pop()] = i;
+            }
+            st.push(i);
+        }
+        st.clear();
+        for (int i = n - 1; i >= 0; --i) {
+            while (!st.isEmpty() && a[st.peek()] <= a[i]) {
+                lbig[st.pop()] = i;
+            }
+            st.push(i);
+        }
+        long res = 0;
+        for (int i = 0; i < n; ++i) {
+            long cv = a[i];
+            long lmin = i - lsmall[i];
+            long rmin = rsmall[i] - i;
+            long minv = lmin*rmin*cv;
+
+            long lmax = i-lbig[i];
+            long rmax = rbig[i]-i;
+            long maxv= lmax*rmax*cv;
+
+            long seg = maxv-minv;
+            res += seg;
+        }
+        return res;
+    }
+}
+
+// 2021-12-15 version
+
+
+class SumOfSubarrayRangesOld {
     // similar to SumOfSubarrayMinimums. here we turn sum of (max-min) to sum(max) - sum(min)
     public long subArrayRanges(int[] a) {
         int n = a.length;
