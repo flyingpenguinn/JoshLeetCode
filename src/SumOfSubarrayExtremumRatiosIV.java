@@ -8,7 +8,9 @@ public class SumOfSubarrayExtremumRatiosIV {
         public SparseTable(int[] a) {
             int n = a.length;
             lg = new int[n + 1];
-            for (int i = 2; i <= n; ++i) lg[i] = lg[i / 2] + 1;
+            for (int i = 2; i <= n; ++i) {
+                lg[i] = lg[i / 2] + 1;
+            }
             int K = lg[n] + 1;
             sp = new int[K][n];
             sp[0] = a.clone();
@@ -54,11 +56,7 @@ public class SumOfSubarrayExtremumRatiosIV {
         SparseTable sp = new SparseTable(a);
         for (int i = 0; i < n; ++i) {
             int v = a[i];
-            long llen1 = i - left[i];
-            long rlen1 = right[i] - i;
-            long good1 = llen1 * rlen1;
-            res += good1;
-            for (int j = 2; j <= maxv / v; ++j) {
+            for (int j = 1; j <= maxv / v; ++j) {
                 int t = v * j - 1;
                 int leftpos = binary1(a, i, t, sp);
                 leftpos = Math.max(leftpos, left[i] + 1);
