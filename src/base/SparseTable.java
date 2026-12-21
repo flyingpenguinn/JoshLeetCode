@@ -7,7 +7,9 @@ public class SparseTable {
     public SparseTable(int[] a) {
         int n = a.length;
         lg = new int[n + 1];
-        for (int i = 2; i <= n; ++i) lg[i] = lg[i / 2] + 1;
+        for (int i = 2; i <= n; ++i) {
+            lg[i] = lg[i / 2] + 1;
+        }
         int K = lg[n] + 1;
         sp = new int[K][n];
         sp[0] = a.clone();
