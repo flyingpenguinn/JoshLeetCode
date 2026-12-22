@@ -1,7 +1,7 @@
 import java.util.Arrays;
 
 public class MaximumScoreWithSwitchingAndDecayPenaltiesII {
-    // LC 4152. Reference solution from 2026-12-22, NOT my own solve: I got to the segment formula, the Li Chao tree
+    // CAN'T DO YET. LC 4152, accepted 2026-12-22 with a reference solution, NOT my own solve: I got to the segment formula, the Li Chao tree
     // was explained to me. TODO: learn Li Chao tree / convex hull trick, then redo from scratch.
     //
     // 1. Settle a whole stay at once, so no prelen in the state. Staying in s from step i to step j costs
