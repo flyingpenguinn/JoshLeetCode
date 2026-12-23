@@ -28,6 +28,43 @@ Note:
 Both str1 and str2 contain only lowercase English letters.
  */
 public class StringTransformIntoAnother {
+    // redo 2026-12-23, one shot. Letter mapping s -> t must be a function (many s letters may share one t letter).
+    // If s != t and t uses all 26 letters, the first conversion already merges two letters, so it is impossible.
+    // Otherwise there is always a spare letter to break a pure cycle.
+    // Fewest steps would be: edges (without self loops) + number of pure cycles.
+    public boolean canConvert(String s, String t) {
+        if (s.equals(t)) {
+            return true;
+        }
+        int[] cnt = new int[26];
+        for (char c : t.toCharArray()) {
+            ++cnt[c - 'a'];
+        }
+        int ext = 0;
+        for (int i = 0; i < 26; ++i) {
+            if (cnt[i] > 0) {
+                ++ext;
+            }
+        }
+        if (ext == 26) {
+            return false;
+        }
+        int n = s.length();
+        int[] sm = new int[26];
+        Arrays.fill(sm, -1);
+        for (int i = 0; i < n; ++i) {
+            int sind = s.charAt(i) - 'a';
+            int tind = t.charAt(i) - 'a';
+            if (sm[sind] != -1 && sm[sind] != tind) {
+                return false;
+            }
+            sm[sind] = tind;
+        }
+        return true;
+    }
+}
+
+class StringTransformIntoAnotherOneMap {
     // if we need a mapping then we need at least one free char to spare
     private Map<Character, Character> g = new HashMap<>();
     private Set<Character> seen = new HashSet<>();
