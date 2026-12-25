@@ -1,3 +1,5 @@
+import java.util.*;
+
 /*
 LC#672
 There is a room with n lights which are turned on initially and 4 buttons on the wall. After performing exactly m unknown operations towards buttons, you need to return how many different kinds of status of the n lights could be.
@@ -34,6 +36,48 @@ Explanation: Status can be: [off, on, off], [on, off, on], [off, off, off], [off
 Note: n and m both fit in range [0, 1000].
  */
 public class BulbSwitcherII {
+    // daily 2026-12-24. Pressing a button twice cancels out and order doesn't matter, so only the parity of each button counts:
+    // 16 subsets. A subset is reachable iff its size <= presses and the leftover presses are even (waste them in pairs).
+    public int flipLights(int n, int presses) {
+        Set<List<Integer>> set = new HashSet<>();
+        for (int st = 0; st < 16; ++st) {
+            int[] a = new int[n + 1];
+            int atleast = Integer.bitCount(st);
+            if (atleast > presses) {
+                continue;
+            }
+            if ((presses - atleast) % 2 == 1) {
+                continue;
+            }
+            Arrays.fill(a, 1);
+            for (int j = 0; j < 4; ++j) {
+                if (((st >> j) & 1) == 0) {
+                    continue;
+                }
+                for (int i = 1; i <= n; ++i) {
+                    if (j == 0) {
+                        a[i] ^= 1;
+                    } else if (j == 1 && i % 2 == 0) {
+                        a[i] ^= 1;
+                    } else if (j == 2 && i % 2 == 1) {
+                        a[i] ^= 1;
+                    } else if (j == 3 && i % 3 == 1) {
+                        a[i] ^= 1;
+                    }
+                }
+            }
+            List<Integer> la = new ArrayList<>();
+            for (int ai : a) {
+                la.add(ai);
+            }
+            set.add(la);
+        }
+        int res = set.size();
+        return res;
+    }
+}
+
+class BulbSwitcherIICases {
     /*
 
 The four buttons:
