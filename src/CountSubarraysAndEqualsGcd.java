@@ -3,7 +3,7 @@ import java.util.List;
 import java.util.Map;
 
 public class CountSubarraysAndEqualsGcd {
-    // Weekly 534 Q3. redo later
+    // LC 4155, Weekly 534 Q3
     // fix the right end, carry (and, gcd) -> count. the condition compares both values of the same left end,
     // so they must be one key. each changes O(log V) times as l moves left, so there are O(log V) keys
     private long gcd(long a, long b){

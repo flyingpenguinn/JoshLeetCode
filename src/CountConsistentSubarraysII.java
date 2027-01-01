@@ -1,7 +1,7 @@
 import java.util.*;
 
 public class CountConsistentSubarraysII {
-    // Weekly 528 Q4, redo 2026-12-31 from scratch, 2 submissions (first one missed max(0, ...)).
+    // LC 4114, Weekly 528 Q4, redo 2026-12-31 from scratch, 2 submissions (first one missed max(0, ...)).
     // Fix r: the l with AND(l..r) == v form one range [p, q], and there are at most ~31 such v.
     // AND <= min, so AND == min iff v itself appears in a[l..r], i.e. l <= last[v]: good l are p..min(q, last[v]).
     public long countConsistent(int[] a) {
